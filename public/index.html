@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fafafa" />
+    <title>TeleStock – Inventaris Gudang TV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+    <header class="app-header">
+      <div class="container header-content">
+        <div class="brand">
+          <span class="brand-badge" aria-hidden="true">TV</span>
+          <div>
+            <h1 translate="no">TeleStock</h1>
+            <p class="tagline">Sistem inventaris penyimpanan televisi</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="env-note">Express · MySQL · Prisma</span>
+          <button type="button" id="manage-brands-btn" class="btn btn-secondary btn-sm">
+            Kelola Merek
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content" id="main">
+      <section class="summary-grid" aria-label="Ringkasan inventaris gudang">
+        <article class="summary-card">
+          <span class="summary-label">Total model TV</span>
+          <strong class="summary-value" id="summary-models">0 model</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Total unit tersimpan</span>
+          <strong class="summary-value" id="summary-units">0 unit</strong>
+        </article>
+        <article class="summary-card summary-card--value">
+          <span class="summary-label">Nilai inventaris</span>
+          <strong class="summary-value" id="summary-value">Rp 0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Stok menipis</span>
+          <strong class="summary-value" id="summary-low">0 model</strong>
+        </article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-header">
+            <h2 id="form-title">Tambah TV ke gudang</h2>
+            <p class="panel-subtitle">Nilai stok dihitung dari jumlah unit × harga per unit</p>
+          </div>
+
+          <form id="tv-form" novalidate>
+            <div class="form-group">
+              <label for="model">Model TV <span class="required">*</span></label>
+              <input
+                type="text"
+                id="model"
+                name="model"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="mis. Crystal UHD CU8000…"
+                required
+              />
+              <small class="error-message" id="error-model"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="brandId">Merek <span class="required">*</span></label>
+              <select id="brandId" name="brandId" required></select>
+              <small class="error-message" id="error-brandId"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="screenSize">Ukuran layar (inci) <span class="required">*</span></label>
+                <input
+                  type="number"
+                  id="screenSize"
+                  name="screenSize"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  step="1"
+                  min="19"
+                  max="100"
+                  placeholder="55…"
+                  required
+                />
+                <small class="error-message" id="error-screenSize"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="panelType">Jenis panel <span class="required">*</span></label>
+                <select id="panelType" name="panelType" required></select>
+                <small class="error-message" id="error-panelType"></small>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="resolution">Resolusi <span class="required">*</span></label>
+                <select id="resolution" name="resolution" required></select>
+                <small class="error-message" id="error-resolution"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="stock">Jumlah stok (unit) <span class="required">*</span></label>
+                <input
+                  type="number"
+                  id="stock"
+                  name="stock"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  step="1"
+                  min="0"
+                  max="200"
+                  placeholder="12…"
+                  required
+                />
+                <small class="error-message" id="error-stock"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="price">Harga per unit (Rp) <span class="required">*</span></label>
+              <input
+                type="number"
+                id="price"
+                name="price"
+                inputmode="numeric"
+                autocomplete="off"
+                step="1000"
+                min="500000"
+                placeholder="6499000…"
+                required
+              />
+              <small class="error-message" id="error-price"></small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rackLocation">Lokasi rak <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="rackLocation"
+                  name="rackLocation"
+                  class="rack-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="characters"
+                  placeholder="A-01…"
+                  maxlength="4"
+                  required
+                />
+                <small class="error-message" id="error-rackLocation"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="dateIn">Tanggal masuk <span class="required">*</span></label>
+                <input type="date" id="dateIn" name="dateIn" required />
+                <small class="error-message" id="error-dateIn"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="notes">Catatan (opsional)</label>
+              <textarea
+                id="notes"
+                name="notes"
+                rows="2"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="Kondisi kemasan atau nomor batch…"
+              ></textarea>
+              <small class="error-message" id="error-notes"></small>
+            </div>
+
+            <div class="value-preview">
+              <span>Estimasi nilai stok</span>
+              <strong id="value-preview">Rp 0</strong>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">Simpan TV</button>
+              <button type="button" id="cancel-btn" class="btn btn-secondary" hidden>Batal</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="list-title">
+          <div class="panel-header list-header">
+            <h2 id="list-title">Daftar TV di gudang</h2>
+            <p class="panel-subtitle">Data tersimpan persisten di database MySQL via REST API</p>
+          </div>
+
+          <div class="toolbar">
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              autocomplete="off"
+              placeholder="Cari model, merek, rak…"
+              aria-label="Cari model, merek, atau lokasi rak"
+            />
+            <select id="filter-brand" class="filter-select" aria-label="Filter berdasarkan merek TV"></select>
+          </div>
+
+          <div id="api-error-banner" class="api-error-banner" role="alert" hidden>
+            <div class="api-error-content">
+              <strong>Sinkronisasi API bermasalah</strong>
+              <p id="api-error-text">Gagal memuat data dari server.</p>
+            </div>
+            <button type="button" id="retry-btn" class="btn btn-sm btn-secondary">Muat ulang</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="inventory-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model TV</th>
+                  <th scope="col">Spesifikasi</th>
+                  <th scope="col">Rak</th>
+                  <th scope="col">Stok</th>
+                  <th scope="col" class="num">Harga/unit</th>
+                  <th scope="col" class="num">Nilai stok</th>
+                  <th scope="col" class="col-actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tv-list"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="brand-modal" class="modal-dialog" aria-labelledby="brand-modal-title">
+      <div class="modal-shell">
+        <div class="modal-header">
+          <div>
+            <h2 id="brand-modal-title">Kelola Merek TV</h2>
+            <p class="panel-subtitle">Merek terhubung ke inventaris TV (relasi 1-to-Many)</p>
+          </div>
+          <button
+            type="button"
+            id="close-brand-modal"
+            class="btn btn-sm btn-secondary"
+            aria-label="Tutup dialog kelola merek"
+          >
+            Tutup
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form id="brand-form" class="brand-form" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="brand-name">Nama merek <span class="required">*</span></label>
+                <input
+                  type="text"
+                  id="brand-name"
+                  name="name"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="mis. Hisense…"
+                  required
+                />
+                <small class="error-message" id="error-brand-name"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="brand-country">Negara asal (opsional)</label>
+                <input
+                  type="text"
+                  id="brand-country"
+                  name="country"
+                  autocomplete="off"
+                  placeholder="mis. Tiongkok…"
+                />
+                <small class="error-message" id="error-brand-country"></small>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="brand-submit-btn" class="btn btn-primary">
+                Tambah Merek
+              </button>
+              <button type="button" id="brand-cancel-btn" class="btn btn-secondary" hidden>
+                Batal
+              </button>
+            </div>
+          </form>
+
+          <p id="brand-modal-feedback" class="modal-feedback" role="status" hidden></p>
+
+          <div class="brand-list-section">
+            <h3 class="brand-list-title">Daftar merek terdaftar</h3>
+            <ul id="brand-list" class="brand-list"></ul>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="loading-overlay" class="loading-overlay" hidden role="status" aria-live="polite" aria-busy="true">
+      <div class="loading-box">
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-message">Memuat data…</p>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,910 @@
+{
+  "info": {
+    "_postman_id": "9f6b4b38-7f65-4e95-b91e-1d032a2c9001",
+    "name": "TeleStock REST API - Mini Project 2",
+    "description": "Koleksi pengujian REST API untuk TeleStock (Express.js + MySQL + Prisma ORM) mencakup kasus positif dan negatif untuk resource Brands dan Televisions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "createdBrandId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "createdTvId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Database is connected', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.database).to.eql('connected');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brands (Positive)",
+      "item": [
+        {
+          "name": "GET All Brands",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns seeded brands', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.length).to.be.at.least(8);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          }
+        },
+        {
+          "name": "GET All Brands (Include Televisions)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Each brand includes televisions array', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data[0].televisions).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands?includeTelevisions=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"],
+              "query": [
+                {
+                  "key": "includeTelevisions",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Brand By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Brand detail includes televisions', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.id).to.eql(1);",
+                  "  pm.expect(json.data.televisions).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Saves createdBrandId variable', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.slug).to.eql('hisense');",
+                  "  pm.collectionVariables.set('createdBrandId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hisense\",\n  \"country\": \"Tiongkok\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          }
+        },
+        {
+          "name": "PUT Update Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Brand name updated', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.name).to.eql('Hisense Global');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Hisense Global\",\n  \"slug\": \"hisense-global\",\n  \"country\": \"Tiongkok\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{createdBrandId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "{{createdBrandId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Partial Update Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Country updated via PATCH', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.country).to.eql('China');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"country\": \"China\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{createdBrandId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "{{createdBrandId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Brand (Unused)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/{{createdBrandId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "{{createdBrandId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brands (Negative)",
+      "item": [
+        {
+          "name": "POST Create Brand - Invalid Empty Name (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"country\": \"Jepang\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Brand - Duplicate Name/Slug (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Samsung\",\n  \"country\": \"Korea Selatan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/brands",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands"]
+            }
+          }
+        },
+        {
+          "name": "GET Brand - Invalid ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "abc"]
+            }
+          }
+        },
+        {
+          "name": "GET Brand - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "99999"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Brand Still Used by TVs (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/brands/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["brands", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Televisions (Positive)",
+      "item": [
+        {
+          "name": "GET All Televisions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns >= 20 seeded televisions with brand relation', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data.length).to.be.at.least(20);",
+                  "  pm.expect(json.data[0].brand).to.be.an('object');",
+                  "  pm.expect(json.meta.warehouseSummary).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"]
+            }
+          }
+        },
+        {
+          "name": "GET Televisions Filtered by Search & Brand",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Matches filtered OLED results', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.length).to.be.at.least(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions?search=OLED&brandId=2",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "OLED"
+                },
+                {
+                  "key": "brandId",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Televisions Low Stock Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('All returned TVs have stock <= 5', function () {",
+                  "  const json = pm.response.json();",
+                  "  json.data.forEach((tv) => pm.expect(tv.stock).to.be.at.most(5));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions?lowStock=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"],
+              "query": [
+                {
+                  "key": "lowStock",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Television By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns television detail with brand', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.id).to.eql(1);",
+                  "  pm.expect(json.data.brand).to.be.an('object');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Television",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Saves createdTvId variable and computes totalValue', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.totalValue).to.eql(10 * 11999000);",
+                  "  pm.collectionVariables.set('createdTvId', String(json.data.id));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"The Frame LS03D\",\n  \"brandId\": 1,\n  \"screenSize\": 55,\n  \"panelType\": \"qled\",\n  \"resolution\": \"4k\",\n  \"stock\": 10,\n  \"price\": 11999000,\n  \"rackLocation\": \"E-01\",\n  \"dateIn\": \"2026-12-10\",\n  \"notes\": \"Pengujian Postman POST create\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/televisions",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"]
+            }
+          }
+        },
+        {
+          "name": "PUT Update Television",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Television fully updated', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.model).to.eql('The Frame LS03D Matte');",
+                  "  pm.expect(json.data.stock).to.eql(15);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"The Frame LS03D Matte\",\n  \"brandId\": 1,\n  \"screenSize\": 55,\n  \"panelType\": \"qled\",\n  \"resolution\": \"4k\",\n  \"stock\": 15,\n  \"price\": 12499000,\n  \"rackLocation\": \"E-02\",\n  \"dateIn\": \"2026-12-10\",\n  \"notes\": \"Diperbarui via PUT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/televisions/{{createdTvId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "{{createdTvId}}"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Partial Update Television",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Stock updated via PATCH', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data.stock).to.eql(4);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 4,\n  \"notes\": \"Stok berkurang setelah pengiriman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/televisions/{{createdTvId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "{{createdTvId}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Television",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions/{{createdTvId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "{{createdTvId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Televisions & System (Negative)",
+      "item": [
+        {
+          "name": "POST Television - Exceeds Rack Capacity & Invalid Fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns field errors', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.errors.stock).to.be.a('string');",
+                  "  pm.expect(json.errors.rackLocation).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"Invalid TV\",\n  \"brandId\": 1,\n  \"screenSize\": 55,\n  \"panelType\": \"led\",\n  \"resolution\": \"4k\",\n  \"stock\": 250,\n  \"price\": 6000000,\n  \"rackLocation\": \"BAD\",\n  \"dateIn\": \"2026-12-10\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/televisions",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"]
+            }
+          }
+        },
+        {
+          "name": "POST Television - Non-existent Brand ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"Orphan TV Model\",\n  \"brandId\": 99999,\n  \"screenSize\": 55,\n  \"panelType\": \"led\",\n  \"resolution\": \"4k\",\n  \"stock\": 10,\n  \"price\": 6000000,\n  \"rackLocation\": \"E-03\",\n  \"dateIn\": \"2026-12-10\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/televisions",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions"]
+            }
+          }
+        },
+        {
+          "name": "GET Television - Invalid ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "abc"]
+            }
+          }
+        },
+        {
+          "name": "GET Television - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "99999"]
+            }
+          }
+        },
+        {
+          "name": "DELETE Television - Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/televisions/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["televisions", "99999"]
+            }
+          }
+        },
+        {
+          "name": "GET Unknown Endpoint (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unknown-resource",
+              "host": ["{{baseUrl}}"],
+              "path": ["unknown-resource"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Brand {
+  id          Int          @id @default(autoincrement())
+  slug        String       @unique @db.VarChar(50)
+  name        String       @unique @db.VarChar(60)
+  country     String?      @db.VarChar(60)
+  televisions Television[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@map("brands")
+}
+
+model Television {
+  id           Int      @id @default(autoincrement())
+  model        String   @db.VarChar(60)
+  brandId      Int
+  brand        Brand    @relation(fields: [brandId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  screenSize   Int
+  panelType    String   @db.VarChar(20)
+  resolution   String   @db.VarChar(20)
+  stock        Int
+  price        Int
+  rackLocation String   @db.VarChar(10)
+  dateIn       DateTime @db.Date
+  notes        String?  @db.VarChar(120)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([brandId])
+  @@index([rackLocation])
+  @@map("televisions")
+}

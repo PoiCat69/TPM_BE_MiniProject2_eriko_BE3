@@ -1,0 +1,29 @@
+{
+  "name": "tpm_be_miniproject2_eriko_be3",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "TeleStock – Sistem Inventaris Gudang TV berbasis Express.js, MySQL, dan Prisma ORM (Mini Project 2 Back End).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "author": "Eriko",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  }
+}
